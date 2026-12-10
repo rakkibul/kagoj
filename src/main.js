@@ -1,6 +1,7 @@
 import './style.css';
 import { createBackend } from './backend.js';
 import { TEMPLATES } from './templates.js';
+import { installApp, isInstalled } from './install.js';
 import { h, icon, toast, prompt, confirmBox, avatar, timeAgo, isText, dropdown, downloadBlob } from './util.js';
 
 const app = document.getElementById('app');
@@ -12,6 +13,10 @@ function setView(el, destroy) {
   try { view?.destroy?.(); } catch (e) { console.error('cleanup failed', e); }
   app.replaceChildren(el);
   view = { destroy };
+}
+
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 
 async function boot() {
@@ -53,6 +58,7 @@ function renderLogin() {
       h('h1', null, 'Write LaTeX anywhere. Free.'),
       h('p', { class: 'lead' }, 'A light LaTeX editor that runs in your browser — on your phone or your computer. No install, no compile limits.'),
       btn,
+      isInstalled() ? null : h('button', { class: 'btn big install-btn', onclick: installApp }, icon('download'), 'Install app on this device'),
       local ? h('p', { class: 'note warn' }, 'Local mode: Firebase is not set up yet, so projects are saved only in this browser and sharing is off. See SETUP.md.') : null,
       h('ul', { class: 'features' },
         h('li', null, h('b', null, 'Live PDF preview'), ' — compile with one tap or Ctrl+S'),
@@ -167,6 +173,7 @@ function accountMenu() {
   return h('button', { class: 'account-btn', 'aria-haspopup': 'menu', onclick: (e) => dropdown(e.currentTarget, [
     { node: h('div', { class: 'dd-account' }, h('b', null, user.name), user.email ? h('small', null, user.email) : null) },
     { divider: true },
+    ...(isInstalled() ? [] : [{ label: 'Install app', icon: 'download', onClick: installApp }]),
     { label: backend.mode === 'local' ? 'Leave' : 'Log out', icon: 'logout', onClick: () => backend.signOut() },
   ], { align: 'right', width: 220 }) }, avatar(user, 30), h('span', { class: 'user-name hide-sm' }, 'Account'), icon('chevronDown'));
 }

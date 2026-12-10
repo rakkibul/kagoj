@@ -27,5 +27,13 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "id": "./",
+  "scope": "./",
+  "description": "A free LaTeX editor. Write, compile and share LaTeX from any device.",
+  "orientation": "any",
+  "categories": [
+    "education",
+    "productivity"
   ]
 }

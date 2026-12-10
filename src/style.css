@@ -458,3 +458,9 @@ kbd { font: 12px ui-monospace, monospace; padding: 2px 6px; border: 1px solid va
   .people { display: none; }
   .page-info { display: none; }
 }
+
+/* install app */
+.install-btn { margin-top: 10px; width: 100%; justify-content: center; gap: 8px; }
+.install-help { display: flex; gap: 14px; align-items: flex-start; }
+.install-help img { border-radius: 12px; flex: none; }
+.install-help ol { margin: 0; padding-left: 18px; display: grid; gap: 8px; line-height: 1.5; }
