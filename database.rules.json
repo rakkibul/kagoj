@@ -1,0 +1,69 @@
+{
+  "rules": {
+    "users": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['name'])"
+      }
+    },
+
+    "userProjects": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$pid": {
+          ".write": "auth != null && (auth.uid === $uid || root.child('projects/' + $pid + '/members/' + auth.uid).val() === 'owner')"
+        }
+      }
+    },
+
+    "invitesByEmail": {
+      "$ekey": {
+        ".read": "auth != null && auth.token.email_verified === true && auth.token.email.toLowerCase().replace('.', ',') === $ekey",
+        "$pid": {
+          ".write": "auth != null && ((auth.token.email_verified === true && auth.token.email.toLowerCase().replace('.', ',') === $ekey && !newData.exists()) || root.child('projects/' + $pid + '/members/' + auth.uid).val() === 'owner')"
+        }
+      }
+    },
+
+    "projects": {
+      "$pid": {
+        ".read": "auth != null && data.child('members/' + auth.uid).exists()",
+        ".write": "auth != null && data.child('members/' + auth.uid).val() === 'owner' && !newData.exists()",
+
+        "meta": {
+          ".write": "auth != null && newData.parent().child('members/' + auth.uid).exists()",
+          ".validate": "newData.hasChildren(['name', 'owner']) && newData.child('name').isString() && newData.child('name').val().length <= 120"
+        },
+
+        "members": {
+          "$uid": {
+            ".write": "auth != null && (data.parent().child(auth.uid).val() === 'owner' || ($uid === auth.uid && newData.val() === 'owner' && !data.parent().parent().child('meta').exists()) || ($uid === auth.uid && newData.val() === 'editor' && auth.token.email_verified === true && data.parent().parent().child('invites/' + auth.token.email.toLowerCase().replace('.', ',')).exists()) || ($uid === auth.uid && !newData.exists() && data.val() !== 'owner'))",
+            ".validate": "newData.val() === 'owner' || newData.val() === 'editor'"
+          }
+        },
+
+        "invites": {
+          "$ekey": {
+            ".write": "auth != null && (data.parent().parent().child('members/' + auth.uid).val() === 'owner' || (auth.token.email_verified === true && auth.token.email.toLowerCase().replace('.', ',') === $ekey && !newData.exists()))"
+          }
+        },
+
+        "doc": {
+          ".write": "auth != null && newData.parent().child('members/' + auth.uid).exists()"
+        },
+
+        "blobs": {
+          ".write": "auth != null && newData.parent().child('members/' + auth.uid).exists()",
+          "$id": { ".validate": "newData.isString() && newData.val().length < 6000000" }
+        },
+
+        "presence": {
+          "$client": {
+            ".write": "auth != null && data.parent().parent().child('members/' + auth.uid).exists()"
+          }
+        }
+      }
+    }
+  }
+}
